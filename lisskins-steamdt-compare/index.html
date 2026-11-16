@@ -100,6 +100,10 @@
   .external-link:hover { color: var(--accent); }
   .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-soft); background: rgba(255,255,255,.018); }
   .price-lis { color: var(--text); font-weight: 730; }
+  .history-min { color: #a6d4ff; background: rgba(99,168,255,.09); font-weight: 730; box-shadow: inset 1px 0 rgba(99,168,255,.2); }
+  .history-max { color: #d4bdff; background: rgba(163,123,255,.09); font-weight: 730; }
+  th.history-min { background: #192a40; border-bottom: 2px solid #70b5ff; }
+  th.history-max { background: #29233d; border-bottom: 2px solid #b89aff; }
   .best-china { color: var(--good); font-weight: 760; }
   .diff-pill { display: inline-flex; justify-content: center; min-width: 70px; padding: 5px 7px; border-radius: 8px; font-weight: 780; }
   .diff-positive { color: var(--good); background: var(--good-soft); }
@@ -136,12 +140,12 @@
         <h1>Сравнение цен CS2</h1>
       </div>
     </div>
-    <div class="meta" id="meta-line">18 позиций избранного · курс $ 86.93 ₽ · курс ¥ 12.3609 ₽ · обновлено 11.11.2026 11:25</div>
+    <div class="meta" id="meta-line">18 позиций избранного · курс $ 86.9 ₽ · курс ¥ 12.4069 ₽ · обновлено 16.11.2026 17:06</div>
   </header>
 
   <section class="rebuild-card" aria-label="Обновление данных">
     <input id="list-url" type="text" value="https://lis-skins.com/ru/market/cs2/?user_list_id=01kvbgbzhn0acjzykwfagmc96y" placeholder="Ссылка на список избранного LIS-SKINS" />
-    <input id="usd-rate" type="number" min="1" step="0.01" inputmode="decimal" aria-label="Курс LIS-SKINS USD в рублях" placeholder="Курс $→₽" title="Внутренний курс LIS-SKINS. Оставьте текущее значение или укажите свежее." />
+    <input id="usd-rate" type="number" min="1" step="0.01" inputmode="decimal" aria-label="Курс LIS-SKINS USD в рублях" placeholder="Авто с LIS" title="Курс загружается с LIS автоматически. Введите число только для ручного переопределения." />
     <button id="favorites-btn" class="secondary-button" title="Откроет список и скопирует команду для обновления через встроенный браузер ChatGPT">Обновить избранное</button>
     <button id="refresh-btn" class="primary-button">Скопировать запрос для Claude</button>
     <textarea id="prompt-box" readonly></textarea>
@@ -167,7 +171,7 @@
       <table>
         <thead><tr>
           <th>#</th><th>Скин</th><th>Категория</th><th>Редкость</th><th class="num">Лотов</th>
-          <th class="num">LIS-SKINS</th><th class="num">Steam</th><th class="num">BUFF</th><th class="num">YouPin</th><th class="num">Переплата</th>
+          <th class="num">LIS-SKINS</th><th class="num">Steam</th><th class="num">BUFF</th><th class="num">YouPin</th><th class="num">Переплата</th><th class="num history-min" title="Минимальная зафиксированная цена LIS в рублях">Мин. LIS</th><th class="num history-max" title="Максимальная зафиксированная цена LIS в рублях">Макс. LIS</th>
         </tr></thead>
         <tbody id="table-body"></tbody>
       </table>
@@ -175,15 +179,17 @@
   </section>
 
   <p class="footnote">Переплата считается относительно минимальной доступной цены BUFF или YouPin: (LIS-SKINS − Китай) / Китай × 100%. Плюс — LIS-SKINS дороже, минус — дешевле. Чем меньше переплата, тем выше позиция в таблице. Комиссия пополнения не включена. Steam показан для справки и в расчёте не участвует. SteamDT хранит валюту в cookie браузера: для встроенного браузера ChatGPT уже выбран RUB; в другом браузере достаточно один раз выбрать RUB на SteamDT.</p>
+  <p class="footnote" id="history-note">Мин. и макс. LIS — зафиксированные цены с 16.11.2026, включая текущую сборку. Рубли сохранены по курсу на момент сбора; дата экстремума — при наведении.</p>
 </main>
 
 <script>
-const DATA = {"usd_rate":86.93,"usd_rate_source":"provided","usd_rate_updated_at":"2026-11-11T08:24:33.080Z","cny_rate":12.3609,"rows":[["12777","MAC-10 | Fade (Factory New)","https://lis-skins.com/ru/market/csgo/mac-10-fade-factory-new/",500,2727.86,3141.28,2595.79,2546.35,"SMG","Mil-Spec Grade"],["184792","Desert Eagle | Starcade (Field-Tested)","https://lis-skins.com/ru/market/csgo/desert-eagle-starcade-field-tested/",348,2582.69,3058.58,2311.49,2286.77,"Pistol","Classified"],["12764","CZ75-Auto | Emerald (Factory New)","https://lis-skins.com/ru/market/csgo/cz75-auto-emerald-factory-new/",138,2019.38,2312.97,1820.88,1860.32,"Pistol","Mil-Spec Grade"],["11697","Galil AR | Cerberus (Field-Tested)","https://lis-skins.com/ru/market/csgo/galil-ar-cerberus-field-tested/",204,1925.5,2226.2,1668.6,1730.53,"Rifle","Restricted"],["11704","FAMAS | Styx (Minimal Wear)","https://lis-skins.com/ru/market/csgo/famas-styx-minimal-wear/",132,1465.64,1817.79,1346.1,1319.77,"Rifle","Restricted"],["8327","UMP-45 | Blaze (Factory New)","https://lis-skins.com/ru/market/csgo/ump-45-blaze-factory-new/",406,1260.49,1573.91,1161.92,1154.88,"SMG","Mil-Spec Grade"],["null","SG 553 | Integrale (Minimal Wear)","https://lis-skins.com/ru/market/csgo/sg-553-integrale-minimal-wear/",248,1239.62,1400.37,1050.68,1124.59,"Rifle","Classified"],["null","M4A4 | Polysoup (Minimal Wear)","https://lis-skins.com/ru/market/csgo/m4a4-polysoup-minimal-wear/",253,907.55,1129.17,852.9,825.71,"Rifle","Restricted"],["187066","MP9 | Latte Rush (Field-Tested)","https://lis-skins.com/ru/market/csgo/mp9-latte-rush-field-tested/",344,682.4,924.1,636.59,627.81,"SMG","Classified"],["148019","AUG | Carved Jade (Minimal Wear)","https://lis-skins.com/ru/market/csgo/aug-carved-jade-minimal-wear/",112,670.23,948.08,629.05,615.57,"Rifle","Mil-Spec Grade"],["11713","FAMAS | Styx (Field-Tested)","https://lis-skins.com/ru/market/csgo/famas-styx-field-tested/",268,666.75,772.06,595.55,642.64,"Rifle","Restricted"],["null","M4A4 | Polysoup (Field-Tested)","https://lis-skins.com/ru/market/csgo/m4a4-polysoup-field-tested/",211,665.88,800.12,587.14,617.92,"Rifle","Restricted"],["60309","SG 553 | Integrale (Field-Tested)","https://lis-skins.com/ru/market/csgo/sg-553-integrale-field-tested/",248,478.98,595.92,454.51,465.26,"Rifle","Classified"],["153882","Sticker | Outsiders (Holo) | Antwerp 2022","https://lis-skins.com/ru/market/csgo/sticker-outsiders-holo-antwerp-2022/",136,447.69,642.27,382.69,394.93,"Sticker","Exotic"],["150671","R8 Revolver | Blaze (Factory New)","https://lis-skins.com/ru/market/csgo/r8-revolver-blaze-factory-new/",375,199.94,244.62,184.18,193.94,"Pistol","Mil-Spec Grade"],["185556","Sticker | Perfect World (Holo) | Shanghai 2024","https://lis-skins.com/ru/market/csgo/sticker-perfect-world-holo-shanghai-2024/",520,194.72,233,206.92,169.34,"Sticker","Exotic"],["null","Tec-9 | Whiteout (Field-Tested)","https://lis-skins.com/ru/market/csgo/tec-9-whiteout-field-tested/",319,191.25,252.04,170.33,167.24,"Pistol","Restricted"],["184830","SSG 08 | Rapid Transit (Field-Tested)","https://lis-skins.com/ru/market/csgo/ssg-08-rapid-transit-field-tested/",277,84.32,120.64,80.35,76.39,"Sniper Rifle","Restricted"]]};
+const DATA = {"usd_rate":86.9,"usd_rate_source":"provided","usd_rate_updated_at":"2026-11-16T14:05:12.206Z","cny_rate":12.4069,"history":{"MAC-10 | Fade (Factory New)":{"min":2784.28,"minAt":"2026-11-16T14:06:17.415Z","max":2784.28,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"Desert Eagle | Starcade (Field-Tested)":{"min":2525.31,"minAt":"2026-11-16T14:06:17.415Z","max":2525.31,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"CZ75-Auto | Emerald (Factory New)":{"min":2048.23,"minAt":"2026-11-16T14:06:17.415Z","max":2048.23,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"Galil AR | Cerberus (Field-Tested)":{"min":1872.7,"minAt":"2026-11-16T14:06:17.415Z","max":1872.7,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"FAMAS | Styx (Minimal Wear)":{"min":1317.4,"minAt":"2026-11-16T14:06:17.415Z","max":1317.4,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"UMP-45 | Blaze (Factory New)":{"min":1337.39,"minAt":"2026-11-16T14:06:17.415Z","max":1337.39,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"SG 553 | Integrale (Minimal Wear)":{"min":1219.21,"minAt":"2026-11-16T14:06:17.415Z","max":1219.21,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"M4A4 | Polysoup (Minimal Wear)":{"min":932.44,"minAt":"2026-11-16T14:06:17.415Z","max":932.44,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"MP9 | Latte Rush (Field-Tested)":{"min":662.18,"minAt":"2026-11-16T14:06:17.415Z","max":662.18,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"AUG | Carved Jade (Minimal Wear)":{"min":644.8,"minAt":"2026-11-16T14:06:17.415Z","max":644.8,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"FAMAS | Styx (Field-Tested)":{"min":686.51,"minAt":"2026-11-16T14:06:17.415Z","max":686.51,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"M4A4 | Polysoup (Field-Tested)":{"min":662.18,"minAt":"2026-11-16T14:06:17.415Z","max":662.18,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"SG 553 | Integrale (Field-Tested)":{"min":504.02,"minAt":"2026-11-16T14:06:17.415Z","max":504.02,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"Sticker | Outsiders (Holo) | Antwerp 2022":{"min":441.45,"minAt":"2026-11-16T14:06:17.415Z","max":441.45,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"R8 Revolver | Blaze (Factory New)":{"min":199,"minAt":"2026-11-16T14:06:17.415Z","max":199,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"Sticker | Perfect World (Holo) | Shanghai 2024":{"min":193.79,"minAt":"2026-11-16T14:06:17.415Z","max":193.79,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"Tec-9 | Whiteout (Field-Tested)":{"min":191.18,"minAt":"2026-11-16T14:06:17.415Z","max":191.18,"maxAt":"2026-11-16T14:06:17.415Z","count":1},"SSG 08 | Rapid Transit (Field-Tested)":{"min":86.9,"minAt":"2026-11-16T14:06:17.415Z","max":86.9,"maxAt":"2026-11-16T14:06:17.415Z","count":1}},"history_since":"2026-11-16T14:06:17.415Z","rows":[["12777","MAC-10 | Fade (Factory New)","https://lis-skins.com/ru/market/csgo/mac-10-fade-factory-new/",477,2784.28,3387.21,2613.64,2580.64,"SMG","Mil-Spec Grade"],["184792","Desert Eagle | Starcade (Field-Tested)","https://lis-skins.com/ru/market/csgo/desert-eagle-starcade-field-tested/",321,2525.31,2982.87,2208.43,2244.41,"Pistol","Classified"],["12764","CZ75-Auto | Emerald (Factory New)","https://lis-skins.com/ru/market/csgo/cz75-auto-emerald-factory-new/",137,2048.23,3020.96,1738.21,1823.81,"Pistol","Mil-Spec Grade"],["11697","Galil AR | Cerberus (Field-Tested)","https://lis-skins.com/ru/market/csgo/galil-ar-cerberus-field-tested/",201,1872.7,2367.98,1670.71,1656.07,"Rifle","Restricted"],["11704","FAMAS | Styx (Minimal Wear)","https://lis-skins.com/ru/market/csgo/famas-styx-minimal-wear/",124,1317.4,1541.06,1213.02,1164.51,"Rifle","Restricted"],["8327","UMP-45 | Blaze (Factory New)","https://lis-skins.com/ru/market/csgo/ump-45-blaze-factory-new/",353,1337.39,1710.17,1186.1,1240.69,"SMG","Mil-Spec Grade"],["null","SG 553 | Integrale (Minimal Wear)","https://lis-skins.com/ru/market/csgo/sg-553-integrale-minimal-wear/",272,1219.21,1550.24,1100.49,1085.48,"Rifle","Classified"],["null","M4A4 | Polysoup (Minimal Wear)","https://lis-skins.com/ru/market/csgo/m4a4-polysoup-minimal-wear/",263,932.44,1233.74,878.28,822.58,"Rifle","Restricted"],["187066","MP9 | Latte Rush (Field-Tested)","https://lis-skins.com/ru/market/csgo/mp9-latte-rush-field-tested/",354,662.18,961.91,606.7,607.94,"SMG","Classified"],["148019","AUG | Carved Jade (Minimal Wear)","https://lis-skins.com/ru/market/csgo/aug-carved-jade-minimal-wear/",117,644.8,828.53,617.86,597.52,"Rifle","Mil-Spec Grade"],["11713","FAMAS | Styx (Field-Tested)","https://lis-skins.com/ru/market/csgo/famas-styx-field-tested/",259,686.51,785.48,629.77,615.63,"Rifle","Restricted"],["null","M4A4 | Polysoup (Field-Tested)","https://lis-skins.com/ru/market/csgo/m4a4-polysoup-field-tested/",228,662.18,812.78,613.27,587.59,"Rifle","Restricted"],["60309","SG 553 | Integrale (Field-Tested)","https://lis-skins.com/ru/market/csgo/sg-553-integrale-field-tested/",215,504.02,605.58,432.75,445.16,"Rifle","Classified"],["153882","Sticker | Outsiders (Holo) | Antwerp 2022","https://lis-skins.com/ru/market/csgo/sticker-outsiders-holo-antwerp-2022/",131,441.45,574.19,372.21,403.22,"Sticker","Exotic"],["150671","R8 Revolver | Blaze (Factory New)","https://lis-skins.com/ru/market/csgo/r8-revolver-blaze-factory-new/",278,199,266.75,193.55,181.39,"Pistol","Mil-Spec Grade"],["185556","Sticker | Perfect World (Holo) | Shanghai 2024","https://lis-skins.com/ru/market/csgo/sticker-perfect-world-holo-shanghai-2024/",394,193.79,230.27,188.21,184.86,"Sticker","Exotic"],["null","Tec-9 | Whiteout (Field-Tested)","https://lis-skins.com/ru/market/csgo/tec-9-whiteout-field-tested/",476,191.18,253.47,167.49,168.36,"Pistol","Restricted"],["184830","SSG 08 | Rapid Transit (Field-Tested)","https://lis-skins.com/ru/market/csgo/ssg-08-rapid-transit-field-tested/",231,86.9,102.73,83.75,80.64,"Sniper Rifle","Restricted"]]};
 
-document.getElementById('usd-rate').value = DATA.usd_rate || '';
+document.getElementById('usd-rate').value = '';
 
 const fmt = (n) => Number.isFinite(n) && n > 0 ? Math.round(n).toLocaleString('ru-RU') : '—';
 const fmtPct = (n) => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+const fmtHistoryDate = n => n ? new Date(n).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) + ' МСК' : 'нет данных';
 
 function computeRows() {
   return DATA.rows.map(r => {
@@ -192,7 +198,8 @@ function computeRows() {
     const bestChina = chinaPrices.length ? Math.min(...chinaPrices.map(x => x.value)) : null;
     const bestChinaLabel = chinaPrices.find(x => x.value === bestChina)?.label || '—';
     const diff = bestChina == null || !Number.isFinite(lis) || lis <= 0 ? Infinity : ((lis - bestChina) / bestChina) * 100;
-    return {id, name, url, qty, lis, steam, buff, youpin, bestChina, bestChinaLabel, diff, category: category || '', rarity: rarity || ''};
+    const history = DATA.history?.[name] || {};
+    return {id, name, url, qty, lis, steam, buff, youpin, bestChina, bestChinaLabel, diff, history, category: category || '', rarity: rarity || ''};
   });
 }
 const ALL_ROWS = computeRows();
@@ -235,7 +242,7 @@ function renderStats(rows) {
 function renderTable(rows) {
   const body = document.getElementById('table-body');
   if (!rows.length) {
-    body.innerHTML = '<tr><td class="empty" colspan="10">Ничего не найдено — попробуйте изменить фильтры.</td></tr>';
+    body.innerHTML = '<tr><td class="empty" colspan="12">Ничего не найдено — попробуйте изменить фильтры.</td></tr>';
     return;
   }
   body.innerHTML = rows.map((r, index) => {
@@ -252,6 +259,8 @@ function renderTable(rows) {
       <td class="num ${r.bestChinaLabel === 'BUFF' ? 'best-china' : ''}">${fmt(r.buff)}</td>
       <td class="num ${r.bestChinaLabel === 'YouPin' ? 'best-china' : ''}">${fmt(r.youpin)}</td>
       <td class="num"><span class="diff-pill ${diffClass}">${diffText}</span></td>
+      <td class="num history-min" title="Зафиксировано: ${fmtHistoryDate(r.history.minAt)}">${fmt(r.history.min)}</td>
+      <td class="num history-max" title="Зафиксировано: ${fmtHistoryDate(r.history.maxAt)}">${fmt(r.history.max)}</td>
     </tr>`;
   }).join('');
 }
@@ -313,6 +322,14 @@ async function pollUntilDone() {
 
 // если пересборка уже запущена (например, через API или из другой вкладки) — подхватить её прогресс
 if (SERVER_MODE) {
+  fetch('/api/currency').then(r => r.json()).then(rate => {
+    const input = document.getElementById('usd-rate');
+    if (rate.rate) input.placeholder = `${rate.source === 'lis-skins:api' ? 'LIS' : rate.source === 'provided' ? 'Задан' : 'Сохранённый'}: ${rate.rate}`;
+    if (rate.warning) {
+      input.placeholder = rate.rate ? `Сохранённый: ${rate.rate}` : 'Курс недоступен';
+      showStatus(rate.warning);
+    }
+  }).catch(() => {});
   fetch('/api/status').then(r => r.json()).then(s => {
     if (s.running) { btn.disabled = true; showStatus('Пересборка уже идёт, подключаюсь к прогрессу...'); pollUntilDone(); }
   }).catch(() => {});
@@ -335,7 +352,7 @@ btn.addEventListener('click', async () => {
     return;
   }
   // файл открыт напрямую (file://) — сервер недоступен, отдаём промпт для Claude
-  const prompt = 'Обнови сравнение цен CS2 по ссылке: ' + url + '\nКурс LIS-SKINS USD→RUB: ' + (usdRate || 'используй последний подтверждённый') + '\n\nВозьми список из favorites.json, цены LIS-SKINS — из публичного JSON-экспорта, а Steam/BUFF/YouPin — со SteamDT в RUB. LIS-SKINS через автоматизированный браузер не открывай: страницу блокирует Cloudflare. Пересобери data.json, index.html и comparison.xlsx.';
+  const prompt = 'Обнови сравнение цен CS2 по ссылке: ' + url + '\nКурс LIS-SKINS USD→RUB: ' + (usdRate || 'загрузи автоматически с LIS; при блокировке проверь на LIS во встроенном браузере') + '\n\nВозьми список из favorites.json, цены LIS-SKINS — из публичного JSON-экспорта, а Steam/BUFF/YouPin — со SteamDT в RUB. LIS-SKINS через автоматизированный браузер не открывай: страницу блокирует Cloudflare. Пересобери data.json, index.html и comparison.xlsx.';
   const box = document.getElementById('prompt-box');
   box.style.display = 'block';
   box.value = prompt;

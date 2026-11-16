@@ -11,7 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import { build } from './build.mjs';
-import { chooseLisRubRate, parseLisRubRate, steamdtRubCookie } from './currency.mjs';
+import { saveSnapshot } from './snapshot.mjs';
+import { resolveLisRubRate, parseLisRubRate, steamdtRubCookie } from './currency.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -37,8 +38,7 @@ async function newBrowser() {
   // Браузер нужен только SteamDT. LIS-SKINS сюда намеренно не открываем:
   // его Cloudflare-сессия из встроенного браузера ChatGPT недоступна Playwright.
   const profileDir = path.join(__dirname, '.chrome-profile');
-  const args = ['--disable-blink-features=AutomationControlled'];
-  const base = { headless: true, viewport: { width: 1280, height: 900 }, locale: 'ru-RU', args };
+  const base = { headless: true, viewport: { width: 1280, height: 900 }, locale: 'ru-RU' };
   const tries = [
     { ...base, channel: 'chrome' },
     { ...base },
@@ -358,19 +358,22 @@ async function scrapeSteamdt(page, names) {
 }
 
 async function main() {
+  const collectionStartedAt = new Date().toISOString();
   const previousPath = path.join(__dirname, 'data.json');
   const previousData = fs.existsSync(previousPath)
     ? JSON.parse(fs.readFileSync(previousPath, 'utf-8'))
     : null;
-  const { rate: usdRate, source: usdRateSource, updatedAt: usdRateUpdatedAt } =
-    chooseLisRubRate(USD_RATE_ARG, previousData);
+  const { rate: usdRate, source: usdRateSource, updatedAt: usdRateUpdatedAt, warning: rateWarning } =
+    await resolveLisRubRate(USD_RATE_ARG, previousData);
 
   progress({
     stage: 'lis-skins',
-    msg: usdRateSource === 'provided'
-      ? `использую заданный курс USD→RUB: ${usdRate}`
-      : `использую последний подтверждённый курс USD→RUB: ${usdRate}`,
-    warning: usdRateSource.startsWith('cached') ? 'курс взят из предыдущей успешной сборки' : null,
+    msg: usdRateSource === 'lis-skins:api'
+      ? `получен свежий курс LIS-SKINS USD→RUB: ${usdRate}`
+      : usdRateSource === 'provided'
+        ? `использую заданный курс USD→RUB: ${usdRate}`
+        : `использую сохранённый курс USD→RUB: ${usdRate}`,
+    warning: rateWarning,
   });
 
   let { rows, source: lisSource } = await lisSkinsFromExport();
@@ -388,10 +391,12 @@ async function main() {
     const failed = [];
     const out = {
       generatedAt: new Date().toISOString(),
+      collectionStartedAt,
       listUrl: LIST_URL,
       usd_rate: usdRate,
       usd_rate_source: usdRateSource,
       usd_rate_updated_at: usdRateUpdatedAt,
+      usd_rate_warning: rateWarning,
       lis_source: lisSource,
       cny_rate: cnyRate,
       rows: rows.map(r => {
@@ -414,6 +419,8 @@ async function main() {
       await build(OUT);
       progress({ stage: 'build', msg: 'index.html и comparison.xlsx перезаписаны' });
     }
+    const snapshot = saveSnapshot(out);
+    progress({ stage: 'snapshot', snapshot: path.relative(__dirname, snapshot.path), msg: 'исторический снимок сохранён' });
     console.log('DONE');
   } finally {
     await browser.close();

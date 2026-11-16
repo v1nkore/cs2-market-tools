@@ -10,16 +10,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolveLisRubRate } from './currency.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8317);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const AUTOPUSH = process.env.GIT_AUTOPUSH !== '0' && fs.existsSync(path.join(REPO_ROOT, '.git'));
 
-const state = { running: false, stage: null, done: 0, total: 0, msg: '', warning: null, error: null, finishedAt: null, gitResult: null };
+const state = { running: false, stage: null, done: 0, total: 0, msg: '', warning: null, error: null, finishedAt: null, gitResult: null, snapshot: null };
+const readData = () => {
+  const dataPath = path.join(__dirname, 'data.json');
+  return fs.existsSync(dataPath) ? JSON.parse(fs.readFileSync(dataPath, 'utf8')) : null;
+};
+let currency = null;
+try {
+  currency = await resolveLisRubRate(null, readData());
+  console.log(currency.warning || `Курс LIS-SKINS: ${currency.rate} ₽/$`);
+} catch (error) {
+  currency = { rate: null, source: null, updatedAt: null, warning: error.message };
+  console.error('Не удалось получить курс LIS-SKINS:', error.message);
+}
 
 function runGitPush(cb) {
-  const files = ['lisskins-steamdt-compare/index.html', 'lisskins-steamdt-compare/comparison.xlsx', 'lisskins-steamdt-compare/data.json'];
+  const files = ['lisskins-steamdt-compare/index.html', 'lisskins-steamdt-compare/comparison.xlsx', 'lisskins-steamdt-compare/data.json', 'lisskins-steamdt-compare/snapshots/'];
   execFile('git', ['-C', REPO_ROOT, 'add', ...files], err => {
     if (err) return cb('git add: ' + err.message);
     execFile('git', ['-C', REPO_ROOT, 'commit', '-m', 'lisskins-steamdt-compare: auto-rebuild data'], err2 => {
@@ -38,7 +51,7 @@ function startRebuild(listUrl, usdRate) {
     return;
   }
   state.running = true;
-  Object.assign(state, { stage: 'start', done: 0, total: 0, msg: '', warning: null, error: null, finishedAt: null, gitResult: null });
+  Object.assign(state, { stage: 'start', done: 0, total: 0, msg: '', warning: null, error: null, finishedAt: null, gitResult: null, snapshot: null });
   const args = [path.join(__dirname, 'scrape.mjs')];
   if (listUrl) args.push('--url', listUrl);
   if (Number.isFinite(Number(usdRate)) && Number(usdRate) > 0) args.push('--usd-rate', String(Number(usdRate)));
@@ -59,8 +72,10 @@ function startRebuild(listUrl, usdRate) {
   child.stderr.on('data', c => { stderr += c.toString(); });
   child.on('close', code => {
     if (code === 0) {
+      const data = readData();
+      currency = { rate: data.usd_rate, source: data.usd_rate_source, updatedAt: data.usd_rate_updated_at, warning: state.warning };
       state.stage = 'done';
-      state.msg = 'файлы перезаписаны';
+      state.msg = 'файлы перезаписаны, исторический снимок сохранён';
       state.finishedAt = new Date().toISOString();
       if (AUTOPUSH) {
         state.stage = 'git';
@@ -93,6 +108,11 @@ http.createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/api/status') {
     res.writeHead(200, { 'content-type': MIME['.json'] });
     res.end(JSON.stringify(state));
+    return;
+  }
+  if (req.method === 'GET' && url.pathname === '/api/currency') {
+    res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
+    res.end(JSON.stringify(currency));
     return;
   }
   if (req.method === 'POST' && url.pathname === '/api/rebuild') {
