@@ -22,7 +22,7 @@ test('attaches historical extremes by full item name without changing the premiu
   assert.equal(rows[1].history.min, undefined);
 });
 
-test('premium uses the Chinese price as denominator and the cheapest valid market', () => {
+test('premium uses only YouPin and never falls back to BUFF', () => {
   const context = vm.createContext({ DATA: { rows: [
     row('Example', 2736, 2596, 2546),
     row('Discount', 900, 1000, 1200),
@@ -36,16 +36,16 @@ test('premium uses the Chinese price as denominator and the cheapest valid marke
   const rows = vm.runInContext(`${source('computeRows')}\ncomputeRows()`, context);
   assert.ok(Math.abs(rows[0].diff - 7.462686567164179) < 1e-10);
   assert.equal(rows[0].bestChinaLabel, 'YouPin');
-  assert.equal(rows[1].diff, -10);
+  assert.equal(rows[1].diff, -25);
   assert.equal(rows[2].diff, 0);
-  for (const i of [3, 4, 6]) assert.equal(rows[i].diff, 10);
-  for (const i of [5, 7]) assert.equal(rows[i].diff, Infinity);
+  for (const i of [4, 6]) assert.equal(rows[i].diff, 10);
+  for (const i of [3, 5, 7]) assert.equal(rows[i].diff, Infinity);
 });
 
 test('sorting puts discounts first, lower premiums next and missing prices last', () => {
   const context = vm.createContext({
-    DATA: { rows: [row('High', 1200, 1000, 0), row('Missing', 1000, 0, 0),
-      row('Low', 1050, 1000, 0), row('Discount', 900, 1000, 0)] },
+    DATA: { rows: [row('High', 1200, 100, 1000), row('Missing', 1000, 0, 0),
+      row('Low', 1050, 2000, 1000), row('Discount', 900, 1, 1000)] },
     document: { getElementById: () => ({ value: '' }) },
     renderStats: () => {},
     renderTable: rows => { context.rendered = rows; },

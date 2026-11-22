@@ -24,7 +24,7 @@ const readData = () => {
 };
 let currency = null;
 try {
-  currency = await resolveLisRubRate(null, readData());
+  currency = await resolveLisRubRate(process.env.USD_RATE || null, readData());
   console.log(currency.warning || `Курс LIS-SKINS: ${currency.rate} ₽/$`);
 } catch (error) {
   currency = { rate: null, source: null, updatedAt: null, warning: error.message };

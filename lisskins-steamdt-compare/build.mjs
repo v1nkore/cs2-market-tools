@@ -16,7 +16,7 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
   let html = fs.readFileSync(htmlPath, 'utf-8');
 
   const compactRows = data.rows
-    .filter(r => r.steam_rub != null || r.buff_rub != null || r.youpin_rub != null)
+    .filter(r => r.steam_rub != null || r.youpin_rub != null)
     .map(r => [String(r.id), r.name, r.url, r.qty, r.lis_rub, r.steam_rub ?? 0, r.buff_rub ?? 0, r.youpin_rub ?? 0, r.category || '', r.rarity || '']);
 
   const dataLine = 'const DATA = ' + JSON.stringify({
@@ -48,18 +48,15 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
   // Excel
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Сравнение цен');
-  ws.addRow([`Сравнение цен LIS-SKINS vs Китай (BUFF/YouPin), обновлено ${stamp}`]);
+  ws.addRow([`Сравнение цен LIS-SKINS vs YouPin, обновлено ${stamp}`]);
   ws.addRow([`Список: ${data.listUrl}`]);
   ws.addRow(['Курс LIS-SKINS USD→RUB', data.usd_rate, data.usd_rate_source || '', 'Курс CNY→RUB', data.cny_rate]);
   ws.addRow([]);
-  const header = ws.addRow(['Скин', 'Кол-во', 'LIS-SKINS $', 'LIS-SKINS ₽', 'Steam ₽', 'BUFF ₽', 'YouPin ₽', 'Лучшая Китай ₽', 'Переплата ₽', 'Переплата %', 'Категория', 'Редкость', 'Мин. LIS ₽', 'Макс. LIS ₽']);
+  const header = ws.addRow(['Скин', 'Кол-во', 'LIS-SKINS $', 'LIS-SKINS ₽', 'Steam ₽', 'YouPin ₽', 'Переплата ₽', 'Переплата %', 'Категория', 'Редкость', 'Мин. LIS ₽', 'Макс. LIS ₽']);
   header.font = { bold: true };
   const first = 6;
   const excelRows = [...data.rows].sort((a, b) => {
-    const china = r => {
-      const prices = [r.buff_rub, r.youpin_rub].filter(v => Number.isFinite(v) && v > 0);
-      return prices.length ? Math.min(...prices) : null;
-    };
+    const china = r => Number.isFinite(r.youpin_rub) && r.youpin_rub > 0 ? r.youpin_rub : null;
     const diff = r => {
       const bestChina = china(r);
       return Number.isFinite(r.lis_rub) && r.lis_rub > 0 && bestChina != null ? (r.lis_rub - bestChina) / bestChina : Infinity;
@@ -71,17 +68,21 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
     ws.addRow([
       r.name, r.qty, r.lis_usd,
       { formula: `C${n}*$B$3` },
-      r.steam_rub, r.buff_rub, r.youpin_rub,
-      { formula: `IF(COUNTIF(F${n}:G${n},">0")=0,"",MINIFS(F${n}:G${n},F${n}:G${n},">0"))` },
-      { formula: `IF(OR(D${n}<=0,H${n}=""),"",D${n}-H${n})` },
-      { formula: `IF(OR(D${n}<=0,H${n}=""),"",(D${n}-H${n})/H${n})` },
+      r.steam_rub, r.youpin_rub,
+      { formula: `IF(OR(D${n}<=0,F${n}<=0),"",D${n}-F${n})` },
+      { formula: `IF(OR(D${n}<=0,F${n}<=0),"",(D${n}-F${n})/F${n})` },
       r.category || '', r.rarity || '',
       history.ranges[r.name]?.min ?? null, history.ranges[r.name]?.max ?? null,
     ]);
   });
+  if (excelRows.length) ws.addConditionalFormatting({
+    ref: `A${first}:L${first + excelRows.length - 1}`,
+    rules: [{ type: 'expression', formulae: [`AND(ISNUMBER($F${first}),$F${first}>0,$D${first}>0,$D${first}<=3000,ISNUMBER($H${first}),$H${first}<=0.07)`],
+      style: { fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDF7F1' } } } }],
+  });
   ws.getColumn(1).width = 50;
-  for (const c of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) ws.getColumn(c).width = 14;
-  for (let i = 0; i < excelRows.length; i++) ws.getCell(first + i, 10).numFmt = '0.0%';
+  for (const c of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) ws.getColumn(c).width = 14;
+  for (let i = 0; i < excelRows.length; i++) ws.getCell(first + i, 8).numFmt = '0.0%';
   await wb.xlsx.writeFile(path.join(__dirname, 'comparison.xlsx'));
 }
 

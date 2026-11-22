@@ -1,26 +1,191 @@
 {
  "_help": "Актуальный список избранного LIS-SKINS. Считывается через встроенный браузер ChatGPT; цены при сборке берутся из публичного экспорта.",
  "list_id": "01kvbgbzhn0acjzykwfagmc96y",
- "updated": "2026-11-07",
- "skin_ids_all": [12777, 184792, 12764, 11697, 11704, 8327, 187066, 148019, 11713, 60309, 153882, 150671, 185556, 184830],
+ "updated": "2026-11-22T08:42:57.428237+00:00",
+ "skin_ids_all": [
+  12777,
+  184792,
+  12764,
+  11697,
+  11704,
+  8327,
+  11713,
+  187066,
+  148019,
+  60309,
+  153882,
+  185556,
+  150671,
+  184830
+ ],
  "items": [
-  {"id": 12777, "name": "MAC-10 | Fade (Factory New)", "url": "https://lis-skins.com/ru/market/csgo/mac-10-fade-factory-new/", "category": "SMG", "rarity": "Mil-Spec Grade"},
-  {"id": 184792, "name": "Desert Eagle | Starcade (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/desert-eagle-starcade-field-tested/", "category": "Pistol", "rarity": "Classified"},
-  {"id": 12764, "name": "CZ75-Auto | Emerald (Factory New)", "url": "https://lis-skins.com/ru/market/csgo/cz75-auto-emerald-factory-new/", "category": "Pistol", "rarity": "Mil-Spec Grade"},
-  {"id": 11697, "name": "Galil AR | Cerberus (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/galil-ar-cerberus-field-tested/", "category": "Rifle", "rarity": "Restricted"},
-  {"id": 11704, "name": "FAMAS | Styx (Minimal Wear)", "url": "https://lis-skins.com/ru/market/csgo/famas-styx-minimal-wear/", "category": "Rifle", "rarity": "Restricted"},
-  {"id": 8327, "name": "UMP-45 | Blaze (Factory New)", "url": "https://lis-skins.com/ru/market/csgo/ump-45-blaze-factory-new/", "category": "SMG", "rarity": "Mil-Spec Grade"},
-  {"id": null, "name": "SG 553 | Integrale (Minimal Wear)", "url": "https://lis-skins.com/ru/market/csgo/sg-553-integrale-minimal-wear/", "category": "Rifle", "rarity": "Classified"},
-  {"id": null, "name": "M4A4 | Polysoup (Minimal Wear)", "url": "https://lis-skins.com/ru/market/csgo/m4a4-polysoup-minimal-wear/", "category": "Rifle", "rarity": "Restricted"},
-  {"id": 187066, "name": "MP9 | Latte Rush (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/mp9-latte-rush-field-tested/", "category": "SMG", "rarity": "Classified"},
-  {"id": 148019, "name": "AUG | Carved Jade (Minimal Wear)", "url": "https://lis-skins.com/ru/market/csgo/aug-carved-jade-minimal-wear/", "category": "Rifle", "rarity": "Mil-Spec Grade"},
-  {"id": 11713, "name": "FAMAS | Styx (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/famas-styx-field-tested/", "category": "Rifle", "rarity": "Restricted"},
-  {"id": null, "name": "M4A4 | Polysoup (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/m4a4-polysoup-field-tested/", "category": "Rifle", "rarity": "Restricted"},
-  {"id": 60309, "name": "SG 553 | Integrale (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/sg-553-integrale-field-tested/", "category": "Rifle", "rarity": "Classified"},
-  {"id": 153882, "name": "Sticker | Outsiders (Holo) | Antwerp 2022", "url": "https://lis-skins.com/ru/market/csgo/sticker-outsiders-holo-antwerp-2022/", "category": "Sticker", "rarity": "Exotic"},
-  {"id": 150671, "name": "R8 Revolver | Blaze (Factory New)", "url": "https://lis-skins.com/ru/market/csgo/r8-revolver-blaze-factory-new/", "category": "Pistol", "rarity": "Mil-Spec Grade"},
-  {"id": 185556, "name": "Sticker | Perfect World (Holo) | Shanghai 2024", "url": "https://lis-skins.com/ru/market/csgo/sticker-perfect-world-holo-shanghai-2024/", "category": "Sticker", "rarity": "Exotic"},
-  {"id": null, "name": "Tec-9 | Whiteout (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/tec-9-whiteout-field-tested/", "category": "Pistol", "rarity": "Restricted"},
-  {"id": 184830, "name": "SSG 08 | Rapid Transit (Field-Tested)", "url": "https://lis-skins.com/ru/market/csgo/ssg-08-rapid-transit-field-tested/", "category": "Sniper Rifle", "rarity": "Restricted"}
+  {
+   "id": 12777,
+   "name": "MAC-10 | Fade (Factory New)",
+   "url": "https://lis-skins.com/ru/market/csgo/mac-10-fade-factory-new/",
+   "category": "SMG",
+   "rarity": "Mil-Spec Grade"
+  },
+  {
+   "id": 184792,
+   "name": "Desert Eagle | Starcade (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/desert-eagle-starcade-field-tested/",
+   "category": "Pistol",
+   "rarity": "Classified"
+  },
+  {
+   "id": null,
+   "name": "Dual Berettas | Emerald (Factory New)",
+   "category": "Pistol",
+   "rarity": "Mil-Spec Grade",
+   "url": "https://lis-skins.com/ru/market/csgo/dual-berettas-emerald-factory-new/"
+  },
+  {
+   "id": 12764,
+   "name": "CZ75-Auto | Emerald (Factory New)",
+   "url": "https://lis-skins.com/ru/market/csgo/cz75-auto-emerald-factory-new/",
+   "category": "Pistol",
+   "rarity": "Mil-Spec Grade"
+  },
+  {
+   "id": 11697,
+   "name": "Galil AR | Cerberus (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/galil-ar-cerberus-field-tested/",
+   "category": "Rifle",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 11704,
+   "name": "FAMAS | Styx (Minimal Wear)",
+   "url": "https://lis-skins.com/ru/market/csgo/famas-styx-minimal-wear/",
+   "category": "Rifle",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 8327,
+   "name": "UMP-45 | Blaze (Factory New)",
+   "url": "https://lis-skins.com/ru/market/csgo/ump-45-blaze-factory-new/",
+   "category": "SMG",
+   "rarity": "Mil-Spec Grade"
+  },
+  {
+   "id": null,
+   "name": "SG 553 | Integrale (Minimal Wear)",
+   "url": "https://lis-skins.com/ru/market/csgo/sg-553-integrale-minimal-wear/",
+   "category": "Rifle",
+   "rarity": "Classified"
+  },
+  {
+   "id": null,
+   "name": "M4A4 | Polysoup (Minimal Wear)",
+   "url": "https://lis-skins.com/ru/market/csgo/m4a4-polysoup-minimal-wear/",
+   "category": "Rifle",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 11713,
+   "name": "FAMAS | Styx (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/famas-styx-field-tested/",
+   "category": "Rifle",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 187066,
+   "name": "MP9 | Latte Rush (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/mp9-latte-rush-field-tested/",
+   "category": "SMG",
+   "rarity": "Classified"
+  },
+  {
+   "id": null,
+   "name": "M4A4 | Polysoup (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/m4a4-polysoup-field-tested/",
+   "category": "Rifle",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 148019,
+   "name": "AUG | Carved Jade (Minimal Wear)",
+   "url": "https://lis-skins.com/ru/market/csgo/aug-carved-jade-minimal-wear/",
+   "category": "Rifle",
+   "rarity": "Mil-Spec Grade"
+  },
+  {
+   "id": null,
+   "name": "Sticker | Cloud9 (Holo) | Antwerp 2022",
+   "category": "Sticker",
+   "rarity": "Exotic",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-cloud9-holo-antwerp-2022/"
+  },
+  {
+   "id": 60309,
+   "name": "SG 553 | Integrale (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/sg-553-integrale-field-tested/",
+   "category": "Rifle",
+   "rarity": "Classified"
+  },
+  {
+   "id": null,
+   "name": "Sticker | 9z Team (Holo) | Antwerp 2022",
+   "category": "Sticker",
+   "rarity": "Exotic",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-9z-team-holo-antwerp-2022/"
+  },
+  {
+   "id": 153882,
+   "name": "Sticker | Outsiders (Holo) | Antwerp 2022",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-outsiders-holo-antwerp-2022/",
+   "category": "Sticker",
+   "rarity": "Exotic"
+  },
+  {
+   "id": null,
+   "name": "Sticker | Entropiq (Holo) | Stockholm 2021",
+   "category": "Sticker",
+   "rarity": "Exotic",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-entropiq-holo-stockholm-2021/"
+  },
+  {
+   "id": null,
+   "name": "Sticker | FURIA (Holo) | Stockholm 2021",
+   "category": "Sticker",
+   "rarity": "Exotic",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-furia-holo-stockholm-2021/"
+  },
+  {
+   "id": null,
+   "name": "Sticker | BIG (Holo) | Stockholm 2021",
+   "category": "Sticker",
+   "rarity": "Exotic",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-big-holo-stockholm-2021/"
+  },
+  {
+   "id": 185556,
+   "name": "Sticker | Perfect World (Holo) | Shanghai 2024",
+   "url": "https://lis-skins.com/ru/market/csgo/sticker-perfect-world-holo-shanghai-2024/",
+   "category": "Sticker",
+   "rarity": "Exotic"
+  },
+  {
+   "id": 150671,
+   "name": "R8 Revolver | Blaze (Factory New)",
+   "url": "https://lis-skins.com/ru/market/csgo/r8-revolver-blaze-factory-new/",
+   "category": "Pistol",
+   "rarity": "Mil-Spec Grade"
+  },
+  {
+   "id": null,
+   "name": "Tec-9 | Whiteout (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/tec-9-whiteout-field-tested/",
+   "category": "Pistol",
+   "rarity": "Restricted"
+  },
+  {
+   "id": 184830,
+   "name": "SSG 08 | Rapid Transit (Field-Tested)",
+   "url": "https://lis-skins.com/ru/market/csgo/ssg-08-rapid-transit-field-tested/",
+   "category": "Sniper Rifle",
+   "rarity": "Restricted"
+  }
  ]
 }
