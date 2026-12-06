@@ -3,3 +3,6 @@ pw-browsers/
 progress.json
 *.log
 .chrome-profile/
+
+# Personal holdings and targets
+portfolio.local.json

@@ -5,6 +5,8 @@
 //   node server.mjs            → http://localhost:8317
 //   GIT_AUTOPUSH=0             → не коммитить/пушить (по умолчанию включено, если есть .git)
 
+import { chartHistory } from './trends.mjs';
+import { buildPlan } from './averaging.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -105,6 +107,34 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; 
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (req.method === 'GET' && ['/api/averaging', '/portfolio'].includes(url.pathname)) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) ||
+        !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(req.headers.host || '') ||
+        ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) {
+      res.writeHead(403); res.end(); return;
+    }
+    try {
+      const file = path.join(__dirname, 'portfolio.local.json');
+      const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {items: []};
+      const data = readData();
+      const history = config.items.length ? chartHistory(data) : new Map();
+      const json = JSON.stringify(buildPlan(config, data, history));
+      if (url.pathname === '/portfolio') {
+        res.setHeader('Content-Type', MIME['.html']);
+        const page = fs.readFileSync(path.join(__dirname, 'portfolio.html'), 'utf8');
+        res.end(page.replace('/*PLAN_JSON*/', () => json.replaceAll('<', '\\u003c')));
+      } else {
+        res.setHeader('Content-Type', MIME['.json']);
+        res.end(json);
+      }
+    } catch {
+      res.writeHead(500); res.end('Не удалось загрузить план портфеля');
+    }
+    return;
+  }
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
     res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' });
     res.end(fs.readFileSync(path.join(__dirname, 'index.html')));

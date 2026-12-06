@@ -1,0 +1,80 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS2 · Цели портфеля</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101622;color:#eef3fb;font:14px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1550px;margin:auto;padding:32px 2.5%}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;margin:6px 0 8px}p,small,.muted{color:#acbcd1}p{max-width:1050px;margin:8px 0 16px}.kicker{font-size:11px;letter-spacing:1.5px;color:#83dbc0;font-weight:750}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}.stats div,.frame,details{background:#182232;border-radius:12px;border:1px solid #2a3950}.stats div{padding:14px 18px;color:#bacbe2;font-size:12px}.stats b{display:block;font-size:clamp(18px,2vw,26px);color:white;margin:4px 0}.stats div:nth-child(2) b,.ok{color:#76dfb7}.warm{color:#ffcf88}.limit{color:#c8baff;background:#a899ff0b;font-weight:650}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}button,input,select{color:#d8e7fe;background:#1b273b;border:1px solid #384c68;border-radius:8px;font:inherit;padding:9px 12px;max-width:100%}button,select{cursor:pointer}button[aria-pressed=true]{background:#cbdcff;color:#12243a;font-weight:650}input{margin-left:auto}.frame{overflow:auto;max-height:66vh}table{font-size:13px;width:100%;border-spacing:0}td,th{text-align:right;white-space:nowrap;border-bottom:1px solid #29364a;padding:10px 9px}th{position:sticky;top:0;z-index:2;background:#223149;color:#cad9ed;font-size:11px;vertical-align:bottom}td:first-child,th:first-child{position:sticky;left:0;text-align:left;padding-left:15px}td:first-child{background:#182232;z-index:1;font-weight:600}th:first-child{z-index:3}tr:hover td{background:#212f43}td small{display:block;font-size:11px;font-weight:400}details{padding:13px 17px;margin-top:16px}summary{cursor:pointer;font-weight:600}footer{font-size:12px;margin-top:14px;color:#a8bdd6}#note{font-size:13px}#count{margin-left:5px} @media(max-width:800px){.stats{grid-template-columns:1fr 1fr}input{margin:0}main{padding:20px 12px}td:first-child,th:first-child{white-space:normal;min-width:128px;max-width:145px}td,th{padding:9px 6px}.stats div{padding:12px}.stats b{font-size:17px}}
+#analysis{margin:14px 0 20px} #analysis select{margin:12px 0;max-width:100%}#evidence svg{width:100%;max-width:1000px;display:block;background:#111b2a;border-radius:9px;margin:12px 0}#evidence table{max-width:880px}#evidence th,#evidence td{position:static;white-space:normal}#evidence .line{color:#8be2c9;font-size:15px;font-weight:650}#evidence p{max-width:960px}#evidence a{color:#a6cafa}
+</style></head><body><main>
+<div class="kicker">CS2 &nbsp; / &nbsp; ПЛАН НА ПОЛГОДА</div><h1>Целевое распределение портфеля</h1>
+<div class="muted" id="meta"></div>
+<section class="stats" id="stats"></section>
+<div class="controls"><button id="now" aria-pressed="true">По лотам LIS</button><button id="wait" aria-pressed="false">По лимитам на месяц</button>
+<input id="query" type="search" placeholder="Поиск по предмету" aria-label="Поиск по предмету">
+<select id="filter" aria-label="Позиции"><option value="all">Все позиции</option><option value="add">Докупки</option><option value="ready">Есть лоты в лимите</option><option value="hold">Без докупки</option><option value="skin">Скины</option><option value="sticker">Наклейки</option></select><small id="count"></small></div>
+<p id="note"></p>
+<details id="signals"><summary id="signal-title">Цены усреднения и первого входа</summary>
+<p>Вне плана и для первого входа цены показаны справочно. В расчёт бюджета эти позиции не входят. «Ждать» означает, что по доступным ценам средняя не снижается.</p>
+<div class="frame"><table><thead><tr><th>Предмет</th><th>Статус</th><th>Средняя, ₽</th><th>Мин. LIS, ₽</th><th>До, ₽</th><th>Лотов до порога</th><th>Дней графика</th></tr></thead><tbody id="limits"></tbody></table></div></details>
+<details id="analysis"><summary>Графики YouPin, события и похожие периоды</summary>
+<select id="asset" aria-label="Позиция для анализа"></select><div id="evidence"></div></details>
+<div class="frame"><table><thead><tr><th>Предмет</th><th>Шт.<br>было → цель</th><th>Вложено<br>сейчас, ₽</th><th>Средняя<br>сейчас, ₽</th><th>Докупить<br>шт.</th><th>За партию<br>₽</th><th>Вложено<br>после, ₽</th><th>Доля<br>после</th><th>Средняя<br>после, ₽</th><th>Цель по<br>средней, ₽</th><th title="Максимальная средняя цена за штуку в партии">Предел<br>партии, ₽/шт.</th><th>Усреднять до<br>30 дней, ₽/шт.</th><th>Подходит<br>из нужных</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>Как читать цены, доли и отметку *</summary>
+<p>Предел партии = (целевая средняя × итоговое количество − себестоимость остатка) / количество докупки. Округление вниз до копейки. «Усреднять до» — ориентир на ближайший месяц. Используем дневные цены предложений YouPin в SteamDT с января 2024 года или с выхода предмета. Ищем в истории этого же качества схожие изменения за сутки, неделю и месяц и расстояние до максимума месяца. Выбираем до восьми периодов без пересечения следующих 30 дней. Для каждого берём минимум трёхдневной медианы в следующем месяце. Медианное снижение переносим на текущую цену YouPin и добавляем 5% для покупки на LIS. При всплеске дополнительно ограничиваем базу медианой последних 30 дней. Звёздочка означает ограниченную выборку или недавнее событие. При менее чем четырёх аналогах или сразу после отмеченного события используем меньшую из текущей цены и этой медианы. Итог зависит от сегодняшнего курса юаня. Потолок — 3 000 ₽ и до 7% сверх минимума YouPin, BUFF и C5. Если ориентир выше средней, учитываем только более дешёвое текущее предложение или ждём. Цель по средней считается отдельно. Это ориентир по предложениям, без гарантии сделки. Наведи на лимит, чтобы увидеть составляющие. Лоты считаются по цене без отбора по float, в том числе с ожиданием вывода.</p>
+<p>Доля считается от себестоимости всех оставшихся предметов после докупки. Продажи не планируются. Стоимость остатка посчитана по скользящей средней, внутри одной даты покупки учтены первыми. Суммы не показывают рыночную оценку или новые взносы из зарплаты. Комиссия пополнения до 2% считается отдельно. Фильтры меняют только видимые строки.</p>
+<p>Плановые количества рассчитаны на полгода. В периоды вокруг известных изменений Valve и с октября 2025 по март 2026 цены могли двигаться иначе. Эти интервалы исключены из обычных аналогов. Календарь событий обновляется вручную. Даты графиков указаны по UTC. Прочерк при запланированной докупке означает отсутствие данных. Если цены остаются выше лимита, можно оставить деньги свободными. После сделок нужно обновить остатки и себестоимость в portfolio.local.json. Пересборка обновляет только рыночные данные.</p></details>
+<footer id="foot"></footer></main>
+<script>
+const plan=/*PLAN_JSON*/;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x==null?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const rows=plan.items, date=x=>x?new Date(x).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'}):'нет данных';
+const sum=f=>rows.some(r=>f(r)==null)?null:rows.reduce((a,r)=>a+f(r),0);
+const tracked=[...rows,...(plan.watch??[])].filter(r=>r.trend);
+$('signals').hidden=!tracked.length;
+$('signal-title').textContent='Цены усреднения и первого входа · '+tracked.length;
+$('limits').innerHTML=tracked.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+(r.first?'Первый вход':r.add?'Докупка':'Вне плана')+'</td><td>'+fmt(r.avg)+'</td><td>'+fmt(r.min)+'</td><td class="limit">'+(r.hold?'Ждать':fmt(r.limit))+'</td><td>'+(r.available??'—')+'</td><td>'+r.trend.days+'</td></tr>').join('');
+$('analysis').hidden=!tracked.length;
+$('asset').innerHTML=tracked.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+'</option>').join('');
+const pct=x=>x==null?'—':(x>0?'+':'')+fmt(x,1)+'%';
+function showEvidence(){
+ const r=tracked[Number($('asset').value)||0]; if(!r)return;
+ const t=r.trend, series=t.monthly, peak=Math.max(...series.map(s=>s[1]));
+ const step=848/series.length;
+ const bars=series.map(([m,v],i)=>{
+   const h=118*v/peak,x=24+i*step;
+   const colour=m>='2025-10'&&m<='2026-03'?'#dfb470':'#61c8b3';
+   return '<rect x="'+x+'" y="'+(143-h)+'" width="'+(step-3)+'" height="'+h+'" rx="2" fill="'+colour+'"><title>'+m+' · '+fmt(v)+' ¥</title></rect>'+
+   (i%4===0?'<text x="'+x+'" y="164" fill="#b5c4dc" font-size="11">'+m+'</text>':'');
+ }).join('');
+ const impacts=t.reactions.map(e=>'<tr><td>'+e.date+' · '+esc(e.label)+'</td><td>'+fmt(e.prior)+'</td><td>'+pct(e.week)+'</td><td>'+pct(e.month)+'</td></tr>').join('');
+ $('evidence').innerHTML='<p class="line">'+t.regime+' · '+fmt(t.spot)+' ¥ · за день '+pct(100*t.change[0])+' · за неделю '+pct(100*t.change[1])+' · за 30 дней '+pct(100*t.change[2])+'</p>'+
+ '<p>Медианы цен предложения по месяцам, ¥. Данные с '+t.from+' по '+t.to+' UTC, всего '+t.days+' дней. Крайние месяцы могут быть неполными. Золотым выделен период с октября 2025 по март 2026. Наведи на столбец для точной цены.</p>'+
+ '<svg viewBox="0 0 915 180" role="img" aria-label="Месячные медианы YouPin в юанях"><text x="24" y="16" fill="#b5c4dc" font-size="12">Максимум медиан '+fmt(peak)+' ¥</text>'+bars+'</svg>'+
+ '<p><b>Ориентир LIS до рыночных ограничений — '+fmt(r.entry)+' ₽.</b> Медиана за 30 дней — '+fmt(t.recentMed)+' ¥. Расчётная база — '+fmt(t.spot*t.factor)+' ¥. '+(t.thin?'Мало аналогов или недавнее событие. Используется меньшая из текущей цены и медианы.':'Учтены похожие периоды. При всплеске база ограничена медианой за 30 дней.')+'</p>'+
+ '<p>Похожие даты и изменение до минимальной трёхдневной медианы за следующие 30 дней<br>'+ (t.matches.map(([d,x])=>d+' <b>'+pct(x)+'</b>').join(' &nbsp; · &nbsp; ')||'Нет сопоставимых периодов')+'</p>'+
+ (impacts?'<p>Изменение относительно дня перед событием. Совпадение по времени не доказывает причинную связь.</p><table><thead><tr><th>Событие</th><th>До, ¥</th><th>+7 дней</th><th>+30 дней</th></tr></thead><tbody>'+impacts+'</tbody></table>':'')+
+ '<p><a href="https://www.steamdt.com/en/cs2/'+encodeURIComponent(r.name)+'?tab=trend&amp;type=charts" target="_blank" rel="noopener">График SteamDT ↗</a></p>';
+}
+$('asset').onchange=showEvidence;showEvidence();
+let wait=false;
+$('meta').textContent='Остатки на '+plan.asOf+'  ·  Лоты LIS на '+date(plan.offersAt)+' МСК  ·  '+fmt(plan.rate)+' ₽/$';
+function render(){
+ const spend=r=>wait?r.budget:r.spend, after=r=>spend(r)==null?null:r.cost+spend(r);
+ const total=sum(after), extra=sum(spend);
+ const add=r=>wait&&r.hold?0:r.add, qty=r=>r.qty+add(r);
+ $('stats').innerHTML=[['Себестоимость остатка',fmt(sum(r=>r.cost))+' ₽',sum(r=>r.qty)+' шт.'],[wait?'Бюджет по лимитам':'Стоимость докупки',fmt(extra)+' ₽','+'+sum(add)+' шт. в '+rows.filter(r=>add(r)).length+' позициях'],['Вложено после',fmt(total)+' ₽',sum(qty)+' шт.'],['С учётом пополнения',fmt(extra==null?null:extra*1.02)+' ₽','Докупка при комиссии 2%']].map(([a,b,c])=>'<div>'+a+'<b>'+b+'</b>'+c+'</div>').join('');
+ $('now').setAttribute('aria-pressed',String(!wait));$('wait').setAttribute('aria-pressed',String(wait));
+ $('note').textContent=(wait?'Если докупить плановый объём по месячным лимитам. Для строк «Ждать» оставлен текущий остаток. Янтарным показана средняя выше цели. Это расчёт на весь план без гарантии наличия лотов.':'Если купить нужное количество по очереди от самых дешёвых лотов, даже сверх лимитов. Зелёным отмечена достигнутая средняя, янтарным — превышение цели.')+(total==null?' Не хватает данных для расчёта. Общий итог скрыт.':'');
+ const filter=$('filter').value,q=$('query').value.toLowerCase().trim();
+ const shown=rows.filter(r=>{const sticker=r.name.startsWith('Sticker |');return ({all:true,add:r.add,ready:r.add&&r.available>0,hold:!r.add,skin:!sticker,sticker})[filter]&&r.name.toLowerCase().includes(q)});
+ $('count').textContent=shown.length+' / '+rows.length;
+ $('rows').innerHTML=shown.map(r=>{
+ const v=after(r),avg=v==null?null:v/qty(r);
+ const name=r.name.replace(' (Field-Tested)',' FT').replace(' (Factory New)',' FN').replace(' (Minimal Wear)',' MW').replace('Sticker | ','');
+ const parts=name.split(' | '),title=r.name.startsWith('Sticker |')?parts.shift():parts.pop();
+ return '<tr><td>'+esc(title)+'<small>'+esc(parts.join(' · '))+'</small></td><td>'+r.qty+' → '+qty(r)+'</td><td>'+fmt(r.cost)+'</td><td>'+fmt(r.avg)+'</td><td>'+(add(r)?'+'+add(r):'—')+'</td><td>'+fmt(spend(r))+'</td><td>'+fmt(v)+'</td><td>'+(total?fmt(100*v/total,1)+'%':'—')+'</td><td class="'+(r.add&&avg!=null?(avg<=r.targetAvg?'ok':'warm'):'')+'">'+fmt(avg)+'</td><td>'+fmt(r.targetAvg)+'</td><td>'+fmt(r.math)+'</td><td class="limit" title="'+(r.add?((r.trend?'YouPin с '+r.trend.from+' · '+r.trend.days+' дней · '+r.trend.regime+' · аналогов: '+r.trend.matches.length+' · ориентир с 5% ':'График недоступен ')+fmt(r.entry)+' ₽ · рыночный лимит '+fmt(r.market)+' ₽ · средняя по лимиту '+fmt(r.atLimit)+' ₽'):'Без докупки')+'">'+(r.hold?'Ждать':fmt(r.limit))+(r.trend?'<small>'+(r.add?r.trend.regime:'Вне плана')+(r.trend.thin?' *':'')+'</small>':'')+'</td><td class="'+(r.add&&r.available>0?'ok':'')+'">'+(!r.add||r.available==null?'—':Math.min(r.available,r.add)+' / '+r.add)+'</td></tr>';
+ }).join('')||'<tr><td colspan="13">Нет позиций</td></tr>';
+ $('foot').textContent='Сборка от '+date(plan.generatedAt)+' МСК. Источники — портфель Pricempire, публичная выгрузка LIS-SKINS и котировки SteamDT. Для обновления открой план заново после пересборки.';
+}
+$('now').onclick=()=>{wait=false;render()};$('wait').onclick=()=>{wait=true;render()};$('filter').onchange=render;$('query').oninput=render;render();
+</script></body></html>

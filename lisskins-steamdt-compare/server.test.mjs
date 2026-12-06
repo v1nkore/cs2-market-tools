@@ -14,7 +14,7 @@ const sourceDir = process.env.COMPARE_SOURCE_DIR || path.dirname(fileURLToPath(i
 test('blank rebuild keeps the configured manual rate, and later manual overrides persist', { timeout: 10000 }, async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'compare-currency-test-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
-  for (const file of ['server.mjs', 'currency.mjs']) await fs.copyFile(path.join(sourceDir, file), path.join(dir, file));
+  for (const file of ['server.mjs', 'currency.mjs', 'averaging.mjs', 'trends.mjs']) await fs.copyFile(path.join(sourceDir, file), path.join(dir, file));
   await fs.mkdir(path.join(dir, 'node_modules', 'playwright'), { recursive: true });
   await fs.writeFile(path.join(dir, 'data.json'), JSON.stringify({ usd_rate: 87.07, usd_rate_source: 'provided', usd_rate_updated_at: '2026-12-04T02:54:54.539Z' }));
   // Replace only external collection; exercise the real HTTP handler, child args,

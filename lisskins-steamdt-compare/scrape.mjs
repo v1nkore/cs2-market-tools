@@ -5,6 +5,7 @@
 // Использование:
 //   node scrape.mjs [--url <lis-skins list url>] [--usd-rate 86.57] [--limit N] [--out data.json] [--no-build]
 
+import { refreshCharts } from './update-charts.mjs';
 import { chromium } from 'patchright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -401,6 +402,11 @@ async function main() {
     if (offersWarning) progress({ warning: [rateWarning, offersWarning].filter(Boolean).join(' ') });
     if (!cnyRate) throw new Error('не удалось получить курс CNY→RUB со SteamDT');
 
+    try {
+      await refreshCharts(names, progress);
+    } catch (err) {
+      progress({warning: [rateWarning, offersWarning, 'Графики YouPin: '+err.message].filter(Boolean).join(' ')});
+    }
     const failed = [];
     const out = {
       generatedAt: new Date().toISOString(),

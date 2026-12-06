@@ -81,17 +81,21 @@ export async function fetchOffers(names) {
 export function withOffers(row, lots, rate) {
   const limit = goodLimit(bestPrice(row));
   let price = row.lis_usd, qty = row.qty, count = null;
+  const levels = new Map();
   if (lots?.size) {
     price = Infinity;
     qty = lots.size;
     if (limit != null) count = 0;
     for (const usd of lots.values()) {
       price = Math.min(price, usd);
-      if (limit != null && toRub(usd, rate) <= limit) count++;
+      const rub = toRub(usd, rate);
+      levels.set(rub, (levels.get(rub) ?? 0) + 1);
+      if (limit != null && rub <= limit) count++;
     }
   } else if (limit != null && toRub(price, rate) > limit) {
     count = 0; // Even the minimum in the grouped export exceeds the ceiling.
   }
   return { ...row, qty, lis_usd: price, lis_rub: toRub(price, rate),
+    lis_levels: lots?.size ? [...levels].sort(([a], [b]) => a - b) : null,
     good_limit_rub: limit, good_qty: count, lis_detailed: Boolean(lots?.size) };
 }
