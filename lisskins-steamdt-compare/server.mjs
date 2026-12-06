@@ -22,9 +22,11 @@ const readData = () => {
   const dataPath = path.join(__dirname, 'data.json');
   return fs.existsSync(dataPath) ? JSON.parse(fs.readFileSync(dataPath, 'utf8')) : null;
 };
+const startupUsdRate = Number(process.env.USD_RATE);
+let manualUsdRate = Number.isFinite(startupUsdRate) && startupUsdRate > 0 ? startupUsdRate : null;
 let currency = null;
 try {
-  currency = await resolveLisRubRate(process.env.USD_RATE || null, readData());
+  currency = await resolveLisRubRate(manualUsdRate, readData());
   console.log(currency.warning || `Курс LIS-SKINS: ${currency.rate} ₽/$`);
 } catch (error) {
   currency = { rate: null, source: null, updatedAt: null, warning: error.message };
@@ -54,7 +56,10 @@ function startRebuild(listUrl, usdRate) {
   Object.assign(state, { stage: 'start', done: 0, total: 0, msg: '', warning: null, error: null, finishedAt: null, gitResult: null, snapshot: null });
   const args = [path.join(__dirname, 'scrape.mjs')];
   if (listUrl) args.push('--url', listUrl);
-  if (Number.isFinite(Number(usdRate)) && Number(usdRate) > 0) args.push('--usd-rate', String(Number(usdRate)));
+  // An empty UI field must keep the manually configured rate across rebuilds.
+  const requestedUsdRate = Number(usdRate);
+  if (Number.isFinite(requestedUsdRate) && requestedUsdRate > 0) manualUsdRate = requestedUsdRate;
+  if (manualUsdRate != null) args.push('--usd-rate', String(manualUsdRate));
   const child = spawn(process.execPath, args, { cwd: __dirname, env: process.env });
   let buf = '';
   child.stdout.on('data', chunk => {
