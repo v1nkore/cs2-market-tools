@@ -1,4 +1,4 @@
-// Сбор данных: список избранного с lis-skins + цены Steam/BUFF/YouPin со SteamDT.
+// Сбор данных: список избранного с lis-skins + цены Steam/C5/BUFF/YouPin со SteamDT.
 // LIS-SKINS читается из публичного JSON-экспорта, не затрагивая Cloudflare-страницу.
 // SteamDT — в скрытом Chromium, перехватом ответа его собственного API.
 //
@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+import { fetchOffers, withOffers } from './offers.mjs';
 import { build } from './build.mjs';
 import { saveSnapshot } from './snapshot.mjs';
 import { resolveLisRubRate, parseLisRubRate, steamdtRubCookie } from './currency.mjs';
@@ -325,9 +326,10 @@ async function scrapeSteamdt(page, names) {
         const json = await resp.json();
         const list = json && json.success && json.data && json.data.list;
         if (!list || !list.length) throw new Error((json && json.errorMsg) || 'empty list');
-        const item = list.find(it => it.name === name) || list[0];
-        const get = p => { const o = item.sellingPriceList.find(x => x.platform === p); return o ? o.price : null; };
-        prices[name] = { steam: get('steam'), buff: get('buff'), youpin: get('youpin') };
+        const item = list.find(it => (it.marketHashName || it.name) === name);
+        if (!item) throw Error('SteamDT: нет точного совпадения для ' + name);
+        const get = p => { const o = item.sellingPriceList.find(x => x.platform === p); return Number.isFinite(o?.price) && o.price > 0 ? o.price : null; };
+        prices[name] = { steam: get('steam'), c5: get('c5'), buff: get('buff'), youpin: get('youpin') };
         if (!cnyRate) {
           cnyRate = await page.evaluate(() => {
             try {
@@ -341,7 +343,7 @@ async function scrapeSteamdt(page, names) {
       } catch (e) {
         const msg = String(e.message || e);
         if (attempt === 3) {
-          prices[name] = { steam: null, buff: null, youpin: null, error: msg };
+          prices[name] = { steam: null, c5: null, buff: null, youpin: null, error: msg };
         } else if (/too fast|try again/i.test(msg)) {
           progress({ stage: 'steamdt', done, total: names.length, msg: 'рейт-лимит, пауза 65с...' });
           await page.waitForTimeout(65000);
@@ -385,7 +387,18 @@ async function main() {
     const ctx = browser; // persistent context
     const page = ctx.pages()[0] || await ctx.newPage();
 
-    const { prices, cnyRate } = await scrapeSteamdt(page, rows.map(r => r.name));
+    const names = rows.map(r => r.name);
+    if (!names.length) throw Error('LIS: нет позиций для сравнения');
+    progress({ stage: 'lis-skins', msg: 'загружаю цены отдельных лотов LIS и котировки SteamDT' });
+    const detail = fetchOffers(names).catch(error => ({ offers: new Map(), error: error.message }));
+    const { prices, cnyRate } = await scrapeSteamdt(page, names);
+    progress({ stage: 'lis-skins', msg: 'подсчитываю лоты по хорошей цене' });
+    const { offers, updatedAt, error } = await detail;
+    const missing = names.filter(name => !offers.has(name));
+    const offersWarning = missing.length
+      ? 'Нет детализации LIS для ' + missing.length + ' поз. ' + (error || '') + ' Использованы сводные цены, неизвестное количество отмечено прочерком.'
+      : null;
+    if (offersWarning) progress({ warning: [rateWarning, offersWarning].filter(Boolean).join(' ') });
     if (!cnyRate) throw new Error('не удалось получить курс CNY→RUB со SteamDT');
 
     const failed = [];
@@ -397,18 +410,20 @@ async function main() {
       usd_rate_source: usdRateSource,
       usd_rate_updated_at: usdRateUpdatedAt,
       usd_rate_warning: rateWarning,
-      lis_source: lisSource,
+      lis_source: !offers.size ? lisSource : missing.length ? 'mixed' : 'api_csgo_full',
+      lis_offers_updated_at: updatedAt ?? null,
+      lis_offers_warning: offersWarning,
       cny_rate: cnyRate,
       rows: rows.map(r => {
         const p = prices[r.name] || {};
         if (p.error) failed.push({ name: r.name, error: p.error });
         const rub = v => (v == null ? null : Math.round(v * cnyRate * 100) / 100);
-        return {
+        return withOffers({
           ...r,
-          lis_rub: Math.round(r.lis_usd * usdRate * 100) / 100,
+          c5_cny: p.c5 ?? null, c5_rub: rub(p.c5),
           steam_cny: p.steam ?? null, buff_cny: p.buff ?? null, youpin_cny: p.youpin ?? null,
           steam_rub: rub(p.steam), buff_rub: rub(p.buff), youpin_rub: rub(p.youpin),
-        };
+        }, offers.get(r.name), usdRate);
       }),
       failed,
     };

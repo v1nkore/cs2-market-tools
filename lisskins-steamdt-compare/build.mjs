@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ExcelJS from 'exceljs';
+import { bestPrice, goodLimit } from './offers.mjs';
 import { readLisHistory } from './history.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,14 +17,15 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
   let html = fs.readFileSync(htmlPath, 'utf-8');
 
   const compactRows = data.rows
-    .filter(r => r.steam_rub != null || r.youpin_rub != null)
-    .map(r => [String(r.id), r.name, r.url, r.qty, r.lis_rub, r.steam_rub ?? 0, r.buff_rub ?? 0, r.youpin_rub ?? 0, r.category || '', r.rarity || '']);
+    .map(r => [String(r.id), r.name, r.url, r.qty, r.lis_rub, r.steam_rub ?? 0, r.buff_rub ?? 0, r.youpin_rub ?? 0, r.category || '', r.rarity || '', r.c5_rub ?? 0, r.good_qty ?? null, goodLimit(bestPrice(r))]);
 
   const dataLine = 'const DATA = ' + JSON.stringify({
     usd_rate: data.usd_rate,
     usd_rate_source: data.usd_rate_source,
     usd_rate_updated_at: data.usd_rate_updated_at,
     cny_rate: data.cny_rate,
+    offers_warning: data.lis_offers_warning,
+    offers_at: data.lis_offers_updated_at,
     history: history.ranges,
     history_since: history.since,
     rows: compactRows,
@@ -48,41 +50,46 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
   // Excel
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Сравнение цен');
-  ws.addRow([`Сравнение цен LIS-SKINS vs YouPin, обновлено ${stamp}`]);
+  ws.addRow([`Сравнение цен LIS-SKINS vs минимум YouPin, BUFF и C5, обновлено ${stamp}`]);
   ws.addRow([`Список: ${data.listUrl}`]);
   ws.addRow(['Курс LIS-SKINS USD→RUB', data.usd_rate, data.usd_rate_source || '', 'Курс CNY→RUB', data.cny_rate]);
   ws.addRow([]);
-  const header = ws.addRow(['Скин', 'Кол-во', 'LIS-SKINS $', 'LIS-SKINS ₽', 'Steam ₽', 'YouPin ₽', 'Переплата ₽', 'Переплата %', 'Категория', 'Редкость', 'Мин. LIS ₽', 'Макс. LIS ₽']);
+  const header = ws.addRow(['Скин', 'Всего LIS', 'LIS-SKINS $', 'LIS-SKINS ₽', 'Steam ₽', 'YouPin ₽', 'BUFF ₽', 'C5 ₽',
+    'Мин. Китай ₽', 'Переплата ₽', 'Переплата %', 'Мин. LIS ₽', 'Макс. LIS ₽', 'В лимите, шт.', 'Лимит LIS ₽', 'Категория', 'Редкость']);
   header.font = { bold: true };
   const first = 6;
-  const excelRows = [...data.rows].sort((a, b) => {
-    const china = r => Number.isFinite(r.youpin_rub) && r.youpin_rub > 0 ? r.youpin_rub : null;
-    const diff = r => {
-      const bestChina = china(r);
-      return Number.isFinite(r.lis_rub) && r.lis_rub > 0 && bestChina != null ? (r.lis_rub - bestChina) / bestChina : Infinity;
-    };
-    return (diff(a) - diff(b)) || a.name.localeCompare(b.name);
-  });
+  const diff = r => bestPrice(r) && r.lis_rub > 0 ? (r.lis_rub - bestPrice(r)) / bestPrice(r) : Infinity;
+  const excelRows = [...data.rows].sort((a, b) => (diff(a) - diff(b)) || a.name.localeCompare(b.name));
   excelRows.forEach((r, i) => {
     const n = first + i;
+    const best = bestPrice(r);
+    const quote = value => Number.isFinite(value) && value > 0 ? value : null;
+    const limit = goodLimit(best);
     ws.addRow([
       r.name, r.qty, r.lis_usd,
-      { formula: `C${n}*$B$3` },
-      r.steam_rub, r.youpin_rub,
-      { formula: `IF(OR(D${n}<=0,F${n}<=0),"",D${n}-F${n})` },
-      { formula: `IF(OR(D${n}<=0,F${n}<=0),"",(D${n}-F${n})/F${n})` },
-      r.category || '', r.rarity || '',
+      { formula: `ROUND(C${n}*$B$3,2)`, result: r.lis_rub },
+      r.steam_rub, quote(r.youpin_rub), quote(r.buff_rub), quote(r.c5_rub),
+      { formula: `IF(COUNT(F${n}:H${n})=0,"",MIN(F${n}:H${n}))`, result: best ?? '' },
+      { formula: `IF(OR(D${n}<=0,NOT(ISNUMBER(I${n}))),"",D${n}-I${n})`, result: Number.isFinite(diff(r)) ? r.lis_rub - best : '' },
+      { formula: `IF(ISNUMBER(J${n}),J${n}/I${n},"")`, result: Number.isFinite(diff(r)) ? diff(r) : '' },
       history.ranges[r.name]?.min ?? null, history.ranges[r.name]?.max ?? null,
+      r.good_qty == null || limit == null ? null : {
+        formula: `IF(AND($B$3=${data.usd_rate},O${n}=${limit}),${r.good_qty},"")`, result: r.good_qty },
+      { formula: `IF(ISNUMBER(I${n}),MIN(3000,INT(ROUND(I${n}*100,0)*107/100)/100),"")`, result: limit ?? '' },
+      r.category || '', r.rarity || '',
     ]);
   });
   if (excelRows.length) ws.addConditionalFormatting({
-    ref: `A${first}:L${first + excelRows.length - 1}`,
-    rules: [{ type: 'expression', formulae: [`AND(ISNUMBER($F${first}),$F${first}>0,$D${first}>0,$D${first}<=3000,ISNUMBER($H${first}),$H${first}<=0.07)`],
+    ref: `A${first}:Q${first + excelRows.length - 1}`,
+    rules: [{ type: 'expression', formulae: [`AND(ISNUMBER($O${first}),$D${first}>0,$D${first}<=$O${first})`],
       style: { fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDF7F1' } } } }],
   });
-  ws.getColumn(1).width = 50;
-  for (const c of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) ws.getColumn(c).width = 14;
-  for (let i = 0; i < excelRows.length; i++) ws.getCell(first + i, 8).numFmt = '0.0%';
+  ws.getColumn(1).width = 52;
+  for (let c = 2; c <= 17; c++) ws.getColumn(c).width = c >= 16 ? 20 : 16;
+  for (let i = first; i < first + excelRows.length; i++) {
+    ws.getCell(i, 11).numFmt = '0.0%';
+    for (const c of [3,4,5,6,7,8,9,10,12,13,15]) ws.getCell(i, c).numFmt = '#,##0.00';
+  }
   await wb.xlsx.writeFile(path.join(__dirname, 'comparison.xlsx'));
 }
 
