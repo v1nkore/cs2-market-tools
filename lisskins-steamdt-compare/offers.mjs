@@ -7,9 +7,11 @@ export function bestPrice(row) {
   return values.length ? Math.min(...values) : null;
 }
 
-// Floor to kopecks so a displayed ceiling never exceeds +7%.
+export const MAX_PREMIUM_PCT = 5;
+
+// Floor to kopecks before comparing offers, including the exact boundary.
 export function goodLimit(best) {
-  return best > 0 ? Math.min(300000, Math.floor(Math.round(best * 100) * 107 / 100)) / 100 : null;
+  return best > 0 ? Math.min(300000, Math.floor(Math.round(best * 100) * (100 + MAX_PREMIUM_PCT) / 100)) / 100 : null;
 }
 
 export const toRub = (usd, rate) => Math.round(usd * rate * 100) / 100;
@@ -78,24 +80,31 @@ export async function fetchOffers(names) {
   return readOffers(Readable.fromWeb(res.body), names);
 }
 
-export function withOffers(row, lots, rate) {
+// Recompute both fields together, including when rebuilding from saved price levels.
+export function withPriceLimit(row) {
   const limit = goodLimit(bestPrice(row));
-  let price = row.lis_usd, qty = row.qty, count = null;
+  let count = null;
+  if (limit != null && row.lis_levels?.length) {
+    count = row.lis_levels.reduce((sum, [price, qty]) => price <= limit ? sum + qty : sum, 0);
+  } else if (limit != null && row.lis_rub > limit) {
+    count = 0; // The grouped minimum alone can rule out all lots.
+  }
+  return { ...row, good_limit_rub: limit, good_qty: count };
+}
+
+export function withOffers(row, lots, rate) {
+  let price = row.lis_usd, qty = row.qty;
   const levels = new Map();
   if (lots?.size) {
     price = Infinity;
     qty = lots.size;
-    if (limit != null) count = 0;
     for (const usd of lots.values()) {
       price = Math.min(price, usd);
       const rub = toRub(usd, rate);
       levels.set(rub, (levels.get(rub) ?? 0) + 1);
-      if (limit != null && rub <= limit) count++;
     }
-  } else if (limit != null && toRub(price, rate) > limit) {
-    count = 0; // Even the minimum in the grouped export exceeds the ceiling.
   }
-  return { ...row, qty, lis_usd: price, lis_rub: toRub(price, rate),
+  return withPriceLimit({ ...row, qty, lis_usd: price, lis_rub: toRub(price, rate),
     lis_levels: lots?.size ? [...levels].sort(([a], [b]) => a - b) : null,
-    good_limit_rub: limit, good_qty: count, lis_detailed: Boolean(lots?.size) };
+    lis_detailed: Boolean(lots?.size) });
 }

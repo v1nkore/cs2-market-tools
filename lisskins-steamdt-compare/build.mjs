@@ -5,19 +5,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ExcelJS from 'exceljs';
-import { bestPrice, goodLimit } from './offers.mjs';
+import { bestPrice, MAX_PREMIUM_PCT, withPriceLimit } from './offers.mjs';
 import { readLisHistory } from './history.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export async function build(dataPath = path.join(__dirname, 'data.json')) {
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+  data.rows = data.rows.map(withPriceLimit);
   const history = readLisHistory(data);
   const htmlPath = path.join(__dirname, 'index.html');
   let html = fs.readFileSync(htmlPath, 'utf-8');
 
   const compactRows = data.rows
-    .map(r => [String(r.id), r.name, r.url, r.qty, r.lis_rub, r.steam_rub ?? 0, r.buff_rub ?? 0, r.youpin_rub ?? 0, r.category || '', r.rarity || '', r.c5_rub ?? 0, r.good_qty ?? null, goodLimit(bestPrice(r))]);
+    .map(r => [String(r.id), r.name, r.url, r.qty, r.lis_rub, r.steam_rub ?? 0, r.buff_rub ?? 0, r.youpin_rub ?? 0, r.category || '', r.rarity || '', r.c5_rub ?? 0, r.good_qty ?? null, r.good_limit_rub]);
 
   const dataLine = 'const DATA = ' + JSON.stringify({
     usd_rate: data.usd_rate,
@@ -64,7 +65,7 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
     const n = first + i;
     const best = bestPrice(r);
     const quote = value => Number.isFinite(value) && value > 0 ? value : null;
-    const limit = goodLimit(best);
+    const limit = r.good_limit_rub;
     ws.addRow([
       r.name, r.qty, r.lis_usd,
       { formula: `ROUND(C${n}*$B$3,2)`, result: r.lis_rub },
@@ -75,7 +76,7 @@ export async function build(dataPath = path.join(__dirname, 'data.json')) {
       history.ranges[r.name]?.min ?? null, history.ranges[r.name]?.max ?? null,
       r.good_qty == null || limit == null ? null : {
         formula: `IF(AND($B$3=${data.usd_rate},O${n}=${limit}),${r.good_qty},"")`, result: r.good_qty },
-      { formula: `IF(ISNUMBER(I${n}),MIN(3000,INT(ROUND(I${n}*100,0)*107/100)/100),"")`, result: limit ?? '' },
+      { formula: `IF(ISNUMBER(I${n}),MIN(3000,INT(ROUND(I${n}*100,0)*${100 + MAX_PREMIUM_PCT}/100)/100),"")`, result: limit ?? '' },
       r.category || '', r.rarity || '',
     ]);
   });

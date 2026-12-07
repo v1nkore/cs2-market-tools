@@ -10,14 +10,14 @@ test('sorted price levels, market cap, fractional basis and partial fills', () =
   assert.deepEqual(row.lis_levels, [[150,2],[170,1],[180,1]]);
   const p = calc();
   assert.equal(p.math,166.25);
-  assert.equal(p.limit,160.5);
+  assert.equal(p.limit,157.5);
   assert.equal(p.available,2);
   assert.equal(p.spend,470);
   assert.equal(p.projected,(501.2222+470)/5);
   assert.equal(calc({},row,145).available,0);
   assert.equal(calc({targetAvg:190}).math,149.59);
-  assert.equal(calc({targetAvg:190}).limit,160.5);
-  assert.equal(calc({targetAvg:190}).need,5);
+  assert.equal(calc({targetAvg:190}).limit,157.5);
+  assert.equal(calc({targetAvg:190}).need,4);
   assert.equal(calc({},row,null).limit,null);
 });
 test('hold, missing listings, missing quotes and impossible targets', () => {

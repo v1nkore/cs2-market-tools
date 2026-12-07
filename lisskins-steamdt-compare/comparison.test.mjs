@@ -107,3 +107,13 @@ test('the comparison shows the actual YouPin observation even when a market cap 
   assert.match(html,/2.100,00<small>Лотов: 1/);
   assert.match(html,/Ограничено лимитом/);
 });
+
+test('the badge uses the same kopeck ceiling as the listing count', () => {
+  const good = vm.runInNewContext('(' + source('isGoodPrice') + ')');
+  assert.ok(good({lis:1050,limit:1050}));
+  assert.ok(!good({lis:1050.01,limit:1050}));
+  assert.ok(good({lis:3000,limit:3000}));
+  assert.ok(!good({lis:3000.01,limit:3000}));
+  assert.ok(!good({lis:100,limit:null}));
+  assert.ok(!good({lis:0,limit:1050}));
+});
