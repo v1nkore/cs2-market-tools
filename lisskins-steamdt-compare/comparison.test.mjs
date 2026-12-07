@@ -83,3 +83,27 @@ test('summary marks a premium as a cost and avoids a fake zero without compariso
   vm.runInContext('renderStats(rows)', context);
   assert.equal(elements.get('stat-diff').textContent, '—');
 });
+
+test('personal columns keep remaining quantity separate from affordable stock and average goals', () => {
+  const render = p => vm.runInNewContext(source('planCells') + '\nplanCells("X")', {planByName: new Map([['X',p]])});
+  const item = {qty:3, targetQty:7, add:4, cost:6000, limit:1234.56, available:9, need:7};
+  const cells = p => render(p).match(/<td[^>]*>.*?<\/td>/g).map(t=>t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());
+  assert.deepEqual(cells(item), ['4 3 → 7', '1 234,56 Лотов: 9']);
+  assert.deepEqual(cells({...item, available:0}), ['4 3 → 7','1 234,56 Лотов: 0']);
+  assert.deepEqual(cells({...item, add:0, targetQty:3}), ['0 3 → 3','1 234,56 Справочно']);
+  assert.deepEqual(cells({first:true,limit:150}), ['— Нет цели','150,00 Первый вход']);
+  assert.deepEqual(cells(undefined), ['—','—']);
+  assert.equal(cells({...item,hold:true,limit:null,entry:180,market:175,qty:2,cost:300})[1], '175,00 Ждать');
+  assert.equal(cells({...item,hold:true,limit:null,entry:170,market:175,qty:2,cost:300.004})[1], '170,00 Ждать');
+  assert.equal(cells({...item,limit:null,available:null})[1], '— Нет ориентира');
+});
+
+test('the comparison shows the actual YouPin observation even when a market cap binds',()=>{
+  const p={qty:2,add:3,targetQty:5,entry:2227.65,limit:2100,market:2100,available:1,
+    trend:{anchor:171,anchorDate:'2026-11-21',base:171,rate:12.4069,atOrBelow:15,recent:Array(30)}};
+  const html=vm.runInNewContext(source('planCells')+'\nplanCells("X")',{planByName:new Map([['X',p]])});
+  assert.match(html,/¥ 171,00 · 21.11/);
+  assert.match(html,/15 из 30/);
+  assert.match(html,/2.100,00<small>Лотов: 1/);
+  assert.match(html,/Ограничено лимитом/);
+});
